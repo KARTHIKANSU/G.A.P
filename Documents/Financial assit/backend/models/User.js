@@ -20,7 +20,10 @@ const UserSchema = new mongoose.Schema({
     txnSummaries: { type: Boolean, default: true },
     aiDigest: { type: Boolean, default: false }
   },
-  password: { type: String, required: true }
+  password: { type: String, required: false },
+  isSubscribed: { type: Boolean, default: false },
+  paymentSessionId: { type: String },
+  orderId: { type: String }
 }, { timestamps: true });
 
 module.exports = mongoose.model('User', UserSchema);

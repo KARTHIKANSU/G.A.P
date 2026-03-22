@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
+import { GoogleLogin } from '@react-oauth/google';
 
 export default function Login() {
   const [isLogin, setIsLogin] = useState(true);
@@ -14,6 +15,22 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { login } = useAuth();
+
+  const handleGoogleSuccess = async (credentialResponse: any) => {
+    setLoading(true);
+    try {
+      const res = await api.post("/auth/google", { credential: credentialResponse.credential });
+      if (res.data.success) {
+        login(res.data.token, res.data.user);
+        toast.success("Signed in with Google!");
+        navigate(res.data.user.isSubscribed ? "/dashboard" : "/checkout");
+      }
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || "Google Sign-In failed");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,7 +45,7 @@ export default function Login() {
       if (res.data.success) {
         login(res.data.token, res.data.user);
         toast.success(isLogin ? "Login successful!" : "Account created successfully!");
-        navigate("/dashboard");
+        navigate(res.data.user.isSubscribed ? "/dashboard" : "/checkout");
       }
     } catch (err: any) {
       toast.error(err.response?.data?.message || (isLogin ? "Invalid credentials" : "Registration failed"));
@@ -60,6 +77,21 @@ export default function Login() {
             <p className="text-sm text-muted-foreground">{isLogin ? "Enter your credentials to continue" : "Get started with your free account"}</p>
           </div>
           
+          <div className="w-full flex justify-center mb-4">
+            <GoogleLogin
+              onSuccess={handleGoogleSuccess}
+              onError={() => toast.error("Google Sign-In failed")}
+              theme="filled_blue"
+              shape="pill"
+            />
+          </div>
+          
+          <div className="flex items-center gap-2 mb-4">
+            <div className="h-px bg-border flex-1"></div>
+            <span className="text-xs text-muted-foreground">or continue with email</span>
+            <div className="h-px bg-border flex-1"></div>
+          </div>
+
           <form onSubmit={handleSubmit} className="space-y-4">
             {!isLogin && (
               <div>

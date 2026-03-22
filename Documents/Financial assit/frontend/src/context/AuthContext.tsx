@@ -9,6 +9,7 @@ interface User {
   plan: string;
   credits: number;
   creditsUsed: number;
+  isSubscribed?: boolean;
 }
 
 interface AuthContextType {

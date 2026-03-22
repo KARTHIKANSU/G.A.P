@@ -29,6 +29,7 @@ app.use('/api/chat',         auth, require('./routes/chat'));
 app.use('/api/tax',          auth, require('./routes/tax'));
 app.use('/api/settings',     auth, require('./routes/settings'));
 app.use('/api/credits',      auth, require('./routes/credits'));
+app.use('/api/payment',      auth, require('./routes/payment'));
 
 // 404 fallback
 app.use((req, res) => {
